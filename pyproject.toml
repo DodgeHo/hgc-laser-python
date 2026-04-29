@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hgc-laser"
+version = "0.1.0"
+description = "Python driver for HG-C series laser displacement sensors (Modbus RTU / RS-485)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "CWC" }]
+keywords = [
+  "laser",
+  "displacement-sensor",
+  "hg-c",
+  "modbus",
+  "modbus-rtu",
+  "rs485",
+  "serial",
+  "industrial",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering",
+  "Topic :: System :: Hardware :: Hardware Drivers",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+]
+dependencies = [
+  "pyserial>=3.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/cwc-org/hgc-laser"
+"Bug Tracker" = "https://github.com/cwc-org/hgc-laser/issues"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "build>=1.0",
+  "twine>=5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hgc_laser"]
