@@ -156,8 +156,8 @@ with HgcModbusClient(cfg) as client:
 ## Development / 开发
 
 ```bash
-git clone https://github.com/cwc-org/hgc-laser
-cd hgc-laser
+git clone https://github.com/DodgeHo/hgc-laser-python
+cd hgc-laser-python
 pip install -e ".[dev]"
 pytest -v        # runs fully offline — no hardware required / 完全离线运行，无需硬件
 ```
