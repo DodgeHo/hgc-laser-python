@@ -47,6 +47,42 @@ with LaserDevice.from_env() as dev:
 
 ---
 
+## GUI / 图形界面
+
+A Tkinter-based test GUI (`gui.py`) that mimics LaserPoint.exe is included in the repo root.  
+仓库根目录附带一个基于 Tkinter 的测试图形界面（`gui.py`），外观仿照 LaserPoint.exe。
+
+```bash
+# Install first / 先安装
+pip install -e .
+
+# Launch (auto-detects serial ports) / 启动（自动检测串口）
+python gui.py
+
+# Or specify port / 或指定串口
+python gui.py --port COM4 --baud 115200 --slave 1
+```
+
+**GUI features / 界面功能:**
+
+| Feature / 功能 | Description / 说明 |
+|---|---|
+| Port / Baud / Slave ID | Auto-populated port list / 自动填充串口列表 |
+| Connect / Disconnect | Open/close serial connection / 打开/关闭串口 |
+| Live measurement | Large mm display + µm readout / 大字体毫米 + 微米显示 |
+| Strip chart | Scrolling real-time line chart (200 samples) / 滚动实时折线图 |
+| Read Once / Stream | Single shot or continuous ~10 Hz polling / 单次或连续约 10 Hz 采集 |
+| Laser ON/OFF | Toggle laser emission / 切换激光发射 |
+| Precision mode | 3-mode selector / 三档精度选择 |
+| Change Address | Write new slave address + power-cycle prompt / 写入新从站地址并提示重新上电 |
+| Change Baud | Write new baud code + power-cycle prompt / 写入新波特率并提示重新上电 |
+| Log panel | Timestamped operation log / 带时间戳的操作日志 |
+
+> No extra GUI dependencies — uses only stdlib `tkinter`.  
+> 无额外图形界面依赖，仅使用标准库 `tkinter`。
+
+---
+
 ## API reference / API 参考
 
 ### `LaserDevice`
