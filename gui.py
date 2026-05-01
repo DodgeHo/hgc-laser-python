@@ -361,32 +361,36 @@ class LaserPointApp(tk.Tk):
         self._port_var = tk.StringVar(value=default_port)
         self._port_cb = ttk.Combobox(conn_frame, textvariable=self._port_var,
                                      width=10, font=("Segoe UI", 9))
-        self._port_cb.grid(row=0, column=1, padx=(0, 8))
+        self._port_cb.grid(row=0, column=1, padx=(0, 2))
         self._port_cb.bind("<Button-1>", self._refresh_ports)
 
+        tk.Button(conn_frame, text="↻", command=self._refresh_ports,
+                  bg="#16213e", fg="#aaa", relief=tk.FLAT,
+                  font=("Segoe UI", 10), padx=2).grid(row=0, column=2, padx=(0, 8))
+
         tk.Label(conn_frame, text="Baud", bg="#16213e", fg="#aaa",
-                 font=("Segoe UI", 9)).grid(row=0, column=2, padx=(0, 2))
+                 font=("Segoe UI", 9)).grid(row=0, column=3, padx=(0, 2))
         self._baud_var = tk.StringVar(value=str(default_baud))
         ttk.Combobox(conn_frame, textvariable=self._baud_var,
                      values=BAUD_OPTIONS, width=8,
-                     font=("Segoe UI", 9)).grid(row=0, column=3, padx=(0, 8))
+                     font=("Segoe UI", 9)).grid(row=0, column=4, padx=(0, 8))
 
         tk.Label(conn_frame, text="Slave ID", bg="#16213e", fg="#aaa",
-                 font=("Segoe UI", 9)).grid(row=0, column=4, padx=(0, 2))
+                 font=("Segoe UI", 9)).grid(row=0, column=5, padx=(0, 2))
         self._slave_var = tk.StringVar(value=str(default_slave))
         tk.Entry(conn_frame, textvariable=self._slave_var, width=5,
-                 font=("Segoe UI", 9)).grid(row=0, column=5, padx=(0, 12))
+                 font=("Segoe UI", 9)).grid(row=0, column=6, padx=(0, 12))
 
         self._conn_btn = tk.Button(conn_frame, text="Connect",
                                    command=self._toggle_connect,
                                    bg="#1a6b3c", fg="white", relief=tk.FLAT,
                                    font=("Segoe UI", 9, "bold"), padx=10)
-        self._conn_btn.grid(row=0, column=6, padx=(0, 4))
+        self._conn_btn.grid(row=0, column=7, padx=(0, 4))
 
         self._status_label = tk.Label(conn_frame, text="● Disconnected",
                                       bg="#16213e", fg="#e74c3c",
                                       font=("Segoe UI", 9, "bold"))
-        self._status_label.grid(row=0, column=7, padx=(8, 0))
+        self._status_label.grid(row=0, column=8, padx=(8, 0))
 
         # ---- measurement display ----
         meas_frame = tk.Frame(self, bg="#0f0f1a", pady=4)
@@ -529,23 +533,41 @@ class LaserPointApp(tk.Tk):
         except Exception:
             names = []
         self._port_cb["values"] = names
-        if names and not self._port_var.get():
-            self._port_var.set(names[0])
+        if names:
+            # Auto-select first port if nothing is chosen yet
+            if not self._port_var.get() or self._port_var.get() not in names:
+                self._port_var.set(names[0])
+            self._status_label.config(
+                text=f"● Disconnected  ({len(names)} port{'s' if len(names) != 1 else ''} found)",
+                fg="#e74c3c",
+            )
+        else:
+            self._port_var.set("")
+            self._status_label.config(
+                text="● No serial ports detected — plug in USB adapter",
+                fg="#e67e22",
+            )
 
     def _toggle_connect(self):
         if self._connected:
             self._worker.disconnect()
-        else:
-            try:
-                cfg = SerialConfig(
-                    port=self._port_var.get(),
-                    baudrate=int(self._baud_var.get()),
-                    slave_id=int(self._slave_var.get()),
-                )
-            except ValueError as e:
-                messagebox.showerror("Config error", str(e))
-                return
-            self._worker.connect(cfg)
+            return
+        port = self._port_var.get().strip()
+        if not port:
+            messagebox.showwarning(
+                "No port selected",
+                "No serial port is selected.\n\n"
+                "Plug in your USB-to-RS485 adapter and click ↻ to refresh the port list.",
+            )
+            return
+        try:
+            slave = int(self._slave_var.get())
+            baud = int(self._baud_var.get())
+        except ValueError as e:
+            messagebox.showerror("Config error", str(e))
+            return
+        cfg = SerialConfig(port=port, baudrate=baud, slave_id=slave)
+        self._worker.connect(cfg)
 
     def _toggle_stream(self):
         if self._streaming:
@@ -606,11 +628,12 @@ class LaserPointApp(tk.Tk):
             self._connected = False
             self._streaming = False
             self._conn_btn.config(text="Connect", bg="#1a6b3c")
-            self._status_label.config(text="● Disconnected", fg="#e74c3c")
             self._stream_btn.config(text="▶ Start Stream", bg="#1a3a6b")
             for w in (self._read_btn, self._stream_btn,
                       self._laser_btn, self._addr_btn, self._baud_btn):
                 w.config(state=tk.DISABLED)
+            # Refresh port list to update status label
+            self._refresh_ports()
 
     def _update_measurement(self, result: MeasurementResult):
         self._mm_label.config(text=f"{result.displacement_mm:+.3f}")
