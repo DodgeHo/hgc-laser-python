@@ -109,14 +109,22 @@ class HgcModbusClient:
         frame = build_read_holding_registers(self._config.slave_id, address, quantity)
         self._transport.write(frame)
         response_size = self._FC03_RESPONSE_SIZE.get(quantity, 5 + quantity * 2)
-        raw = self._transport.read(response_size)
-        return parse_read_holding_registers_response(raw).values
+        try:
+            raw = self._transport.read(response_size)
+            return parse_read_holding_registers_response(raw).values
+        except (ModbusCodecError, TransportError):
+            self._transport.flush_input()
+            raise
 
     def _write_registers(self, address: int, values: list[int]) -> None:
         frame = build_write_multiple_registers(self._config.slave_id, address, values)
         self._transport.write(frame)
-        raw = self._transport.read(self._FC10_RESPONSE_SIZE)
-        parse_write_multiple_registers_response(raw)
+        try:
+            raw = self._transport.read(self._FC10_RESPONSE_SIZE)
+            parse_write_multiple_registers_response(raw)
+        except (ModbusCodecError, TransportError):
+            self._transport.flush_input()
+            raise
 
     # ---- register-level operations ----
 

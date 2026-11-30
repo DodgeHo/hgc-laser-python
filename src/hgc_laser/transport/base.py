@@ -24,6 +24,11 @@ class Transport(ABC):
     def read(self, size: int) -> bytes:
         raise NotImplementedError
 
+    @abstractmethod
+    def flush_input(self) -> None:
+        """Discard all bytes currently waiting in the receive buffer."""
+        raise NotImplementedError
+
     @property
     @abstractmethod
     def is_open(self) -> bool:

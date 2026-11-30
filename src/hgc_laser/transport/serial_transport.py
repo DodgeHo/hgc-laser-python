@@ -51,10 +51,20 @@ class SerialTransport(Transport):
     def read(self, size: int) -> bytes:
         if not self.is_open:
             raise TransportError("Serial port is not open")
-        data = self._port.read(size)
-        if len(data) != size:
-            raise TransportError(f"Read timeout: expected {size} bytes, got {len(data)}")
-        return bytes(data)
+        buf = bytearray()
+        while len(buf) < size:
+            chunk = self._port.read(size - len(buf))
+            if not chunk:
+                # pyserial returns b'' on a true timeout — no more data coming
+                break
+            buf.extend(chunk)
+        if len(buf) != size:
+            raise TransportError(f"Read timeout: expected {size} bytes, got {len(buf)}")
+        return bytes(buf)
+
+    def flush_input(self) -> None:
+        if self._port and self._port.is_open:
+            self._port.reset_input_buffer()
 
     @property
     def is_open(self) -> bool:
